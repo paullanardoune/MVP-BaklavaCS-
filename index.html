@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHARGE UP</title>
+
+    <style>
+        :root{--blue:rgb(73,121,157);--white:#ffffff;--yellow:rgb(234,207,140)}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{background-color:var(--white);font-family:Arial,Helvetica,sans-serif;color:#222}
+
+        /* Header centered title and inputs with 20px side gutter */
+        header{background:var(--blue);height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+        header h1{color:var(--yellow);font-size:clamp(36px,6vw,64px);margin:0;text-align:center}
+        /* wrapper under title to hold full-width inputs with 20px side spacing */
+        .header-inner{width:100%;max-width:1400px;margin-top:18px;display:flex;flex-direction:column;gap:12px;align-items:stretch;padding:0 20px}
+
+        .search-group{width:100%}
+        .search-group label{display:block;margin-bottom:6px;font-weight:700;color:#333}
+        .search-group input{width:100%;padding:12px 14px;border:1px solid #d0d0d0;border-radius:6px;background:#fff;font-size:16px}
+
+        main{padding:40px;background:var(--white);min-height:calc(100vh - 80px);display:flex;flex-direction:column;gap:16px}
+
+        .recharge-button,.type-vehicle{display:flex;align-items:center;gap:12px;width:100%;max-width:1400px}
+        .recharge-button input{width:220px;max-width:35%;padding:12px;border:1px solid #ccc;border-radius:6px}
+        .type-vehicle input{flex:1;min-width:180px;padding:12px;border:1px solid #ccc;border-radius:6px}
+        #recharge-indicator{margin-left:10px;margin-top:6px;color:#c92a2a;font-weight:700}
+
+        /* fixed search button bottom-right */
+        .button a{position:fixed;right:20px;bottom:20px;z-index:50;background:var(--blue);color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none}
+
+        /* responsive tweaks */
+        @media (max-width:900px){
+            header{height:auto;padding:24px}
+            header h1{font-size:28px}
+            .header-inner{margin-top:12px;padding:0 12px}
+            .button a{right:12px;bottom:12px}
+        }
+    </style>
+      
+
+
+</head>
+
+
+
+<body>
+
+    <!-- Bandeau orange -->
+    <header>
+
+        <h1>Charge Up</h1>
+
+        <div class="header-inner">
+          <div class="search-group">
+              <label for="start">Point de départ</label>
+              <input type="text" id="start" placeholder="Ex : Paris">
+          </div>
+
+          <div class="search-group">
+              <label for="end">Point d’arrivée</label>
+              <input type="text" id="end" placeholder="Ex : Lyon">
+          </div>
+
+          <div class="preferences">
+              <span class="preference-label">Arrêt préférentiel :</span>
+
+              <div class="checkbox-group">
+                  <label>
+                      <input type="checkbox" name="preference" value="loisirs">
+                      Loisirs
+                  </label>
+
+                  <label>
+                      <input type="checkbox" name="preference" value="sport">
+                      Sport
+                  </label>
+
+                  <label>
+                      <input type="checkbox" name="preference" value="commerce">
+                      Commerce de proximité
+                  </label>
+              </div>
+          </div>
+        </div>
+
+    </header>
+
+    <!-- Configuration trajet -->
+    <main>
+
+        <div class="recharge-button">
+            <label>Pourcentage de charge de votre véhicule :</label>
+            <input type="text" id="recharge" placeholder="Ex : 80%">
+            <div id="recharge-indicator" class="indicator" aria-live="polite" style="display:none;margin-left:10px;margin-top:6px;color:#c92a2a;font-weight:700;"></div>
+        </div>
+
+        <div class="type-vehicle">
+            <label>Type de véhicule :</label>
+            <input type="text" id="vehicle" placeholder="Ex : Peugeot e-208">
+        </div>
+        <div class="button">
+            <a href="options.html" role="button" aria-label="Ouvrir options">Rechercher</a>
+        </div>
+    </main>
+
+    <script>
+        (function(){
+            const input = document.getElementById('recharge');
+            const indicator = document.getElementById('recharge-indicator');
+            const container = document.querySelector('.recharge-button');
+
+            function parseValue(val){
+                if(!val) return null;
+                const cleaned = val.toString().trim().replace('%','').trim();
+                if(cleaned === '') return null;
+                const num = Number(cleaned);
+                return Number.isNaN(num) ? null : num;
+            }
+
+            function showIndicator(message){
+                indicator.textContent = message;
+                indicator.style.display = 'block';
+            }
+
+            function hideIndicator(){
+                indicator.textContent = '';
+                indicator.style.display = 'none';
+            }
+
+            function validateAndFormat(){
+                const val = input.value;
+                const num = parseValue(val);
+                if(num === null){
+                    if(val.trim() === ''){ hideIndicator(); return false; }
+                    showIndicator('Niveau incorrect');
+                    return false;
+                }
+
+                // show appropriate messages
+                if(num < 0 || num > 100){
+                    showIndicator('Niveau incorrect');
+                } else if(num < 10){
+                    showIndicator('Batterie insuffisante');
+                } else {
+                    hideIndicator();
+                }
+
+                // append percent for valid 0..100
+                if(!/%/.test(val) && num >= 0 && num <= 100){
+                    input.value = num + '%';
+                }
+                return true;
+            }
+
+            // on blur of the input, validate
+            input.addEventListener('blur', ()=> validateAndFormat());
+
+            // when focus leaves the whole white frame (.recharge-button), validate immediately
+            if(container){
+                container.addEventListener('focusout', (e)=>{
+                    // if focus moved to an element still inside the container, do nothing
+                    const to = e.relatedTarget;
+                    if(container.contains(to)) return;
+                    validateAndFormat();
+                });
+            }
+
+            // realtime feedback while typing
+            input.addEventListener('input', ()=>{
+                const raw = input.value;
+                const num = parseValue(raw);
+                if(num === null){
+                    if(raw.trim() === '') hideIndicator();
+                    else showIndicator('Niveau incorrect');
+                    return;
+                }
+                if(num < 0 || num > 100) showIndicator('Niveau incorrect');
+                else if(num < 10) showIndicator('Batterie insuffisante');
+                else hideIndicator();
+            });
+
+            // on focus, remove percent sign for easy editing
+            input.addEventListener('focus', ()=>{
+                const num = parseValue(input.value);
+                if(num !== null) input.value = String(num);
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Options — Charge Up</title>
+  <style>
+  :root{--blue:rgb(73,121,157);--white:#d4dfdf;--bg:#f6f5f3;--gold:#d4af37;--yellow:rgb(234,207,140)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#222}
+
+  /* smaller header similar to index: centered title */
+  header{background:var(--blue);padding:clamp(12px,3vh,24px) 20px;color:#fff;display:flex;align-items:center;justify-content:center}
+  header h1{font-size:clamp(18px,2.6vw,28px);letter-spacing:1px;color:var(--yellow);margin:0;text-align:center}
+
+  /* main layout: route above options (column) */
+  main{max-width:1100px;margin:22px auto;padding:0 16px;display:flex;flex-direction:column;gap:18px;align-items:center}
+
+    /* route line */
+  .route{background:#fff;border-radius:clamp(8px,1.5vw,12px);padding:clamp(10px,1.6vw,14px);display:flex;align-items:center;gap:14px;box-shadow:0 6px 18px rgba(0,0,0,0.06);width:100%;max-width:760px;justify-content:space-between}
+  .route .cities{display:flex;align-items:center;gap:12px;font-weight:700;color:#333}
+  .route .cities .dot{width:clamp(10px,1.2vw,14px);height:clamp(10px,1.2vw,14px);border-radius:50%;background:#fff;border:calc(clamp(1px,0.12vw,2px)) solid #ddd;display:inline-block;margin-right:8px}
+  .route .cities .label{font-size:clamp(13px,1.2vw,16px)}
+  .route .selectors{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .selector{width:clamp(12px,1.2vw,16px);height:clamp(12px,1.2vw,16px);border-radius:50%;background:#fff;border:calc(clamp(1px,0.12vw,2px)) solid #ddd;cursor:pointer}
+  .selector.active{background:var(--yellow);border-color:var(--yellow)}
+
+    /* option card area */
+    .card-wrap{display:flex;justify-content:center;width:100%}
+    .card{width:100%;max-width:760px;background:var(--blue);color:#fff;border-radius:clamp(10px,1.6vw,14px);padding:clamp(16px,2.5vw,28px);position:relative;box-shadow:0 10px 30px rgba(0,0,0,0.08);overflow:visible}
+      .card h2{font-size:clamp(18px,1.6vw,22px);margin-bottom:8px}
+      .card p{font-size:clamp(14px,1.1vw,16px);line-height:1.4;color:rgba(255,255,255,0.95)}
+
+    /* wide hitbox arrows on card sides */
+  .hitbox{position:absolute;top:0;bottom:0;width:clamp(56px,6vw,90px);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+  /* move hitboxes slightly outside the card so they don't cover the content */
+  .hitbox.left{left:calc(-1 * clamp(28px,4vw,60px))}
+  .hitbox.right{right:calc(-1 * clamp(28px,4vw,60px))}
+    /* triangle overlay */
+  .hitbox .triangle{width:0;height:0;border-style:solid;z-index:3;transition:transform .14s ease, opacity .14s ease}
+  /* color triangles using the yellow accent to make them visible */
+  .hitbox.left .triangle{border-width:clamp(12px,1.6vw,18px) clamp(18px,2.8vw,28px) clamp(12px,1.6vw,18px) 0;border-color:transparent var(--yellow) transparent transparent;opacity:1}
+  .hitbox.right .triangle{border-width:clamp(12px,1.6vw,18px) 0 clamp(12px,1.6vw,18px) clamp(18px,2.8vw,28px);border-color:transparent transparent transparent var(--yellow);opacity:1}
+  /* hover makes them slightly larger/brighter and adds a subtle shadow */
+  .hitbox:hover .triangle{opacity:1;transform:scale(1.06);filter:drop-shadow(0 6px 12px rgba(0,0,0,0.18))}
+
+    /* controls row with buttons */
+  /* controls inside card, positioned bottom-right */
+  .controls{display:flex;align-items:center;gap:12px;position:absolute;right:clamp(12px,1.6vw,20px);bottom:clamp(12px,1.6vw,20px)}
+  .btn{background:var(--blue);color:#fff;padding:clamp(8px,1.2vw,12px) clamp(12px,1.8vw,16px);border-radius:clamp(6px,1vw,8px);text-decoration:none;border:none;cursor:pointer;font-size:clamp(13px,1.2vw,16px)}
+    .btn.ghost{background:#fff;color:var(--blue);border:1px solid rgba(0,0,0,0.06)}
+
+    @media (max-width:900px){
+      main{flex-direction:column}
+      .route{flex:0 0 auto;width:100%}
+      .card{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Charge Up</h1>
+  </header>
+
+  <main>
+    <div class="route">
+      <div class="cities">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="label">Paris</span>
+        <span style="margin:0 8px;color:#999">—</span>
+        <span class="label">Bordeaux</span>
+      </div>
+
+      <div class="selectors" aria-label="Choisir un trajet">
+        <div class="selector active" data-index="0" title="Option 1"></div>
+        <div class="selector" data-index="1" title="Option 2"></div>
+        <div class="selector" data-index="2" title="Option 3"></div>
+        <div class="selector" data-index="3" title="Option 4"></div>
+      </div>
+    </div>
+
+    <div class="card-wrap">
+      <div class="card" id="card">
+        <div class="hitbox left" id="prevHit"><div class="triangle"></div></div>
+        <div class="hitbox right" id="nextHit"><div class="triangle"></div></div>
+
+        <div class="content" id="content">
+          <h2 id="optTitle">Option 1 — Itinéraire autoroutier</h2>
+          <p id="optDesc">Trajet principalement par autoroute, arrêts conseillés sur des aires de services adaptées pour une recharge rapide. Temps estimé : 5h30 (exemple).</p>
+          <div style="margin-top:12px;color:rgba(255,255,255,0.95)">
+            <div><strong>Adresse :</strong> <span id="optAddr"></span></div>
+            <div><strong>Capacité de recharge :</strong> <span id="optCap"></span> kW</div>
+            <div><strong>Site visitable :</strong> <span id="optSite"></span></div>
+            <div><strong>Notation :</strong> <span id="optNote"></span>/5</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <a class="btn ghost" id="backBtn" href="index.html">← Retour</a>
+          <a class="btn" id="goBtn" href="Navigation.png" target="_blank" rel="noopener noreferrer">C'est parti</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Options data (from user)
+    const OPTIONS = [
+      {title: 'Borne 1', desc: 'Option proche du parc aventure', adresse: '54 Av. Jacques Cœur, 86000 Poitiers', capacite: 200, site: 'Skatepark', note: 3},
+      {title: 'Borne 2', desc: 'Option proche terrains de sport', adresse: '38 Rte de Parthenay, 86000 Poitiers', capacite: 150, site: 'Tennis', note: 4},
+      {title: 'Borne 3', desc: 'Option proche parc', adresse: '112 Rue Tonnellé, 37540 Saint-Cyr-sur-Loire', capacite: 300, site: 'Parc', note: 4},
+      {title: 'Borne 4', desc: 'Option Rungis', adresse: '1 Rue du Pont des Halles, 94150 Rungis', capacite: 22, site: 'Location barque au Parc des Seaux', note: 3}
+    ];
+
+    let optIndex = 0;
+    const titleEl = document.getElementById('optTitle');
+    const descEl = document.getElementById('optDesc');
+    const prevHit = document.getElementById('prevHit');
+    const nextHit = document.getElementById('nextHit');
+    const selectors = Array.from(document.querySelectorAll('.selector'));
+
+    function renderOption(i){
+      if(i < 0) i = OPTIONS.length - 1;
+      if(i >= OPTIONS.length) i = 0;
+      optIndex = i;
+      const opt = OPTIONS[i];
+      titleEl.textContent = opt.title;
+      descEl.textContent = opt.desc || '';
+      document.getElementById('optAddr').textContent = opt.adresse || '';
+      document.getElementById('optCap').textContent = opt.capacite || '';
+      document.getElementById('optSite').textContent = opt.site || '';
+      document.getElementById('optNote').textContent = opt.note || '';
+      // update selector dots to reflect current option
+      if(selectors && selectors.length){
+        selectors.forEach((s, idx) => {
+          if(Number(s.dataset.index) === i) s.classList.add('active');
+          else s.classList.remove('active');
+        });
+      }
+      // optionally animate
+      titleEl.style.opacity = 0; descEl.style.opacity = 0;
+      setTimeout(()=>{ titleEl.style.transition='opacity .18s'; descEl.style.transition='opacity .18s'; titleEl.style.opacity=1; descEl.style.opacity=1; }, 50);
+    }
+
+    prevHit.addEventListener('click', ()=> renderOption(optIndex-1));
+    nextHit.addEventListener('click', ()=> renderOption(optIndex+1));
+
+    // selectors change color and select the corresponding option
+    selectors.forEach(s=> s.addEventListener('click', ()=>{
+      const i = Number(s.dataset.index);
+      selectors.forEach(x=> x.classList.remove('active'));
+      s.classList.add('active');
+      renderOption(i);
+    }));
+
+    // initialize
+    renderOption(0);
+  </script>
+</body>
+</html>
